@@ -1,0 +1,24 @@
+{
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "light.png",
+          "name": "icon",
+          "specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "image-name": "dark.png"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

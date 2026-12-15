@@ -30,17 +30,23 @@ fn main() -> eframe::Result<()> {
         });
     }
 
-    // Without this eframe sets its own built-in egui logo as the Dock icon at
-    // runtime, overriding the .icns in the bundle (NativeOptions::viewport docs).
-    // icon-window.png, not icon.png: macOS insets a bundle icon to 824 of 1024
-    // and draws its shadow, and does neither to one set at runtime. The full
-    // bleed icon.png shown as-is fills the whole slot and reads a quarter
-    // larger than its neighbours, so the runtime icon carries its own inset.
+    // Inside the .app the Dock shows the bundle icon, which follows light and dark
+    // (Assets.car, see install.sh). Any icon set here would replace it with one
+    // fixed picture. No icon at all makes eframe set its own egui logo; an EMPTY
+    // one fails its PNG conversion and eframe leaves the Dock alone.
+    // Outside a bundle (cargo run) there is no bundle icon, so set icon-window.png:
+    // the dark icon on its own 824 plate, because macOS insets a bundle icon and
+    // does not inset one set at runtime.
+    let in_bundle = std::env::current_exe()
+        .map(|p| p.to_string_lossy().contains(".app/Contents/MacOS/"))
+        .unwrap_or(false);
+    let icon = if in_bundle {
+        eframe::egui::IconData::default()
+    } else {
+        eframe::icon_data::from_png_bytes(include_bytes!("../icon-window.png")).expect("icon-window.png")
+    };
     let mut viewport = eframe::egui::ViewportBuilder::default()
-        .with_icon(std::sync::Arc::new(
-            eframe::icon_data::from_png_bytes(include_bytes!("../icon-window.png"))
-                .expect("icon-window.png"),
-        ))
+        .with_icon(std::sync::Arc::new(icon))
         .with_title("Targz Launchpad")
         .with_inner_size([1200.0, 800.0])
         .with_min_inner_size([420.0, 420.0]);
